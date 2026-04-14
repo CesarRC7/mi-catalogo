@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de Planogramas</title>
+
+  <style>
+    :root {
+      --oxxo-red: #d32f2f;
+      --oxxo-red-dark: #b71c1c;
+      --oxxo-red-soft: #fdeaea;
+      --oxxo-red-border: #e57373;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f7f7f7;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    #buscador {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      border-radius: 20px;
+      border: 1px solid var(--oxxo-red);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .top-bar button {
+      background: var(--oxxo-red);
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .top-bar button:hover {
+      background: var(--oxxo-red-dark);
+    }
+
+    #contador {
+      font-weight: bold;
+    }
+
+    /* ===== FILTROS EN FILA / COLUMNAS ===== */
+    .filtros {
+      background: var(--oxxo-red-soft);
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .grupo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: white;
+      border: 1px solid var(--oxxo-red);
+      color: var(--oxxo-red);
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .chip.activo {
+      background: var(--oxxo-red);
+      color: white;
+    }
+
+    /* ===== GRID ===== */
+    #contenedor {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .titulo {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .card img {
+      width: 100%;
+      max-width: 400px;
+      display: block;
+      margin: 0 auto 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .info {
+      color: #555;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .badge.header {
+      background: var(--oxxo-red-soft);
+      color: var(--oxxo-red);
+    }
+
+    .badge.no-header {
+      background: #f9caca;
+      color: var(--oxxo-red-dark);
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Catálogo de Planogramas</h1>
+
+<div class="top-bar">
+  <button>← Volver</button>
+  <span id="contador">Items: 0</span>
+  <button id="limpiarFiltros">Limpiar filtros</button>
+</div>
+
+<input type="text" id="buscador" placeholder="Buscar por nombre o código..." />
+
+<div class="filtros">
+
+  <div class="grupo">
+    <strong>Familia:</strong>
+    <button class="chip" data-familia="HTU">HTU</button>
+    <button class="chip" data-familia="ZYN">ZYN</button>
+    <button class="chip" data-familia="NA">NA</button>
+  </div>
+
+  <div class="grupo">
+    <strong>Header:</strong>
+    <button class="chip" data-header="Header">Header</button>
+    <button class="chip" data-header="No Header">No Header</button>
+  </div>
+
+  <div class="grupo">
+    <strong>Charola:</strong>
+    <button class="chip" data-charola="4">4</button>
+    <button class="chip" data-charola="5">5</button>
+  </div>
+
+</div>
+
+<div id="contenedor"></div>
+
+<script>
+const datos = [ 
+ {
+  nombre: "Imagen 1",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER--CHARCC26FF.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER--CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 2",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER--CHARCC26NTD.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER--CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 3",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER--CHARCCFF.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER--CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 4",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER--CHARCCNTD.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER--CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 5",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU.jpg"
+},
+{
+  nombre: "Imagen 6",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU_ZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU_ZYN.jpg"
+},
+{
+  nombre: "Imagen 7",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 8",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 9",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 10",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 11",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCC26FF.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 12",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCC26NTD.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 13",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCCFF.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 14",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCCNTD.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU_ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 15",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCC26FF.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 16",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCC26NTD.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 17",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCCFF.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 18",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCCNTD.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-HTU-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 19",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-ZYN_CHARZYN.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 20",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-ZYN_CHARZYN25.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 21",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCC26FF.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 22",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCC26NTD.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 23",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCCFF.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 24",
+  codigo: "ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCCNTD.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_HEADER-ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 25",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER--CHARCC26FF.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER--CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 26",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER--CHARCC26NTD.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER--CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 27",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER--CHARCCFF.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER--CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 28",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER--CHARCCNTD.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER--CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 29",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU.jpg"
+},
+{
+  nombre: "Imagen 30",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU_ZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU_ZYN.jpg"
+},
+{
+  nombre: "Imagen 31",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 32",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 33",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 34",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 35",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCC26FF.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 36",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCC26NTD.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 37",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCCFF.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 38",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCCNTD.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU_ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 39",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCC26FF.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 40",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCC26NTD.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 41",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCCFF.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 42",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCCNTD.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-HTU-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 43",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-ZYN_CHARZYN.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 44",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-ZYN_CHARZYN25.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 45",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCC26FF.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 46",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCC26NTD.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 47",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCCFF.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 48",
+  codigo: "ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCCNTD.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "4",
+  imagen: "Imagenes/ABR26_OXXO_4 CHAR_NOHEADER-ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 49",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER--CHARCC26FF.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER--CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 50",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER--CHARCC26NTD.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER--CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 51",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER--CHARCCFF.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER--CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 52",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER--CHARCCNTD.jpg",
+  familia: "NA",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER--CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 53",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU.jpg"
+},
+{
+  nombre: "Imagen 54",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU_ZYN.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU_ZYN.jpg"
+},
+{
+  nombre: "Imagen 55",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 56",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 57",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 58",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 59",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCC26FF.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 60",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCC26NTD.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 61",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCCFF.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 62",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCCNTD.jpg",
+  familia: "HTU,ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU_ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 63",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCC26FF.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 64",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCC26NTD.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 65",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCCFF.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 66",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCCNTD.jpg",
+  familia: "HTU",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-HTU-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 67",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-ZYN_CHARZYN.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 68",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-ZYN_CHARZYN25.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 69",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCC26FF.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 70",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCC26NTD.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 71",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCCFF.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 72",
+  codigo: "ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCCNTD.jpg",
+  familia: "ZYN",
+  header: "Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_HEADER-ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 73",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER--CHARCC26FF.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER--CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 74",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER--CHARCC26NTD.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER--CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 75",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER--CHARCCFF.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER--CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 76",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER--CHARCCNTD.jpg",
+  familia: "NA",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER--CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 77",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU.jpg"
+},
+{
+  nombre: "Imagen 78",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU_ZYN.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU_ZYN.jpg"
+},
+{
+  nombre: "Imagen 79",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 80",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_CHARHTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 81",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN_CHARZYN.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 82",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN_CHARZYN25.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 83",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCC26FF.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 84",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCC26NTD.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 85",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCCFF.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 86",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCCNTD.jpg",
+  familia: "HTU,ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU_ZYN-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 87",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCC26FF.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 88",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCC26NTD.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 89",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCCFF.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 90",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCCNTD.jpg",
+  familia: "HTU",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-HTU-CHARCCNTD.jpg"
+},
+{
+  nombre: "Imagen 91",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-ZYN_CHARZYN.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-ZYN_CHARZYN.jpg"
+},
+{
+  nombre: "Imagen 92",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-ZYN_CHARZYN25.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-ZYN_CHARZYN25.jpg"
+},
+{
+  nombre: "Imagen 93",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCC26FF.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCC26FF.jpg"
+},
+{
+  nombre: "Imagen 94",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCC26NTD.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCC26NTD.jpg"
+},
+{
+  nombre: "Imagen 95",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCCFF.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCCFF.jpg"
+},
+{
+  nombre: "Imagen 96",
+  codigo: "ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCCNTD.jpg",
+  familia: "ZYN",
+  header: "No Header",
+  charola: "5",
+  imagen: "Imagenes/ABR26_OXXO_5 CHAR_NOHEADER-ZYN-CHARCCNTD.jpg"
+}
+
+];
+
+const contenedor = document.getElementById("contenedor");
+const buscador = document.getElementById("buscador");
+const contador = document.getElementById("contador");
+const limpiarBtn = document.getElementById("limpiarFiltros");
+const chips = document.querySelectorAll(".chip");
+
+let filtros = { familia: null, header: null, charola: null };
+
+function mostrarDatos(lista) {
+  contenedor.innerHTML = "";
+
+  lista.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const titulo = document.createElement("div");
+    titulo.className = "titulo";
+    titulo.textContent = item.codigo.replace(".jpg", "");
+
+    const img = document.createElement("img");
+    img.src = item.imagen;
+    img.onclick = () => window.open(item.imagen, "_blank");
+
+    card.appendChild(titulo);
+    card.appendChild(img);
+
+    const badgeClass = item.header === "Header" ? "header" : "no-header";
+
+    card.innerHTML += `
+      <div class="info"><strong>Código:</strong> ${item.codigo}</div>
+      <div class="info"><strong>Familia:</strong> ${item.familia}</div>
+      <div class="info"><strong>Charola:</strong> ${item.charola}</div>
+      <span class="badge ${badgeClass}">${item.header}</span>
+    `;
+
+    contenedor.appendChild(card);
+  });
+}
+
+function aplicarFiltros() {
+  const texto = buscador.value.toLowerCase();
+
+  const filtrados = datos.filter(item =>
+    (!filtros.familia || item.familia.includes(filtros.familia)) &&
+    (!filtros.header || item.header === filtros.header) &&
+    (!filtros.charola || item.charola === filtros.charola) &&
+    (
+      item.codigo.toLowerCase().includes(texto) ||
+      item.nombre.toLowerCase().includes(texto)
+    )
+  );
+
+  contador.textContent = `Items: ${filtrados.length}`;
+  mostrarDatos(filtrados);
+}
+
+buscador.addEventListener("input", aplicarFiltros);
+
+chips.forEach(chip => {
+  chip.addEventListener("click", () => {
+    chip.classList.toggle("activo");
+    if (chip.dataset.familia) filtros.familia = chip.classList.contains("activo") ? chip.dataset.familia : null;
+    if (chip.dataset.header) filtros.header = chip.classList.contains("activo") ? chip.dataset.header : null;
+    if (chip.dataset.charola) filtros.charola = chip.classList.contains("activo") ? chip.dataset.charola : null;
+    aplicarFiltros();
+  });
+});
+
+limpiarBtn.addEventListener("click", () => {
+  filtros = { familia: null, header: null, charola: null };
+  chips.forEach(c => c.classList.remove("activo"));
+  buscador.value = "";
+  mostrarDatos(datos);
+  contador.textContent = `Items: ${datos.length}`;
+});
+
+mostrarDatos(datos);
+contador.textContent = `Items: ${datos.length}`;
+</script>
+
+</body>
+</html>
